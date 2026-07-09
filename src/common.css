@@ -209,6 +209,13 @@ html.cfpp-dark-mode body {
   display: none !important;
 }
 
+.cfpp-tutorial-btn {
+  display: inline-block;
+  vertical-align: middle;
+  line-height: normal;
+  cursor: pointer;
+}
+
 /* Sidebar Box */
 .boxRow a,
 .boxRow input {
