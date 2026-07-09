@@ -2,6 +2,7 @@
  * @file Adds a search pop-up to navigate Codeforces
  */
 
+import { includesSubseq } from "../helpers/subseq";
 import dom from "../helpers/dom";
 import * as config from "../env/config";
 import { safe, pipe, map, once, flatten } from "../helpers/Functional";
@@ -132,18 +133,14 @@ let extensions = {
   },
 };
 
+let lastQuery = "";
+
 /**
  * Bind search and navigation events (Input, ArrowDown, ArrowUp, ...)
  */
 function bindEvents(input, results) {
   // Random note: this is LISP, but without the parenthesis
-  const updateDisplay = (value) => (result) =>
-    (result.style.display = includesSubseq(
-      result.dataset.search,
-      value.toLowerCase(),
-    )
-      ? "" // visible
-      : "none"); // invisible
+  const matchesQuery = (result, q) => includesSubseq(result.dataset.search, q);
 
   const focus = (result) => {
     let c = result.children[0]; // <a> inside the result <li>
@@ -152,7 +149,14 @@ function bindEvents(input, results) {
   };
 
   dom.on(input, "input", () => {
-    Array.from(results.children).forEach(updateDisplay(input.value));
+    const q = input.value.toLowerCase();
+    const extending = q.startsWith(lastQuery);
+    Array.from(results.children).forEach((result) => {
+      // incremental narrowing: a hidden item can't match a longer query
+      if (extending && result.style.display === "none") return;
+      result.style.display = matchesQuery(result, q) ? "" : "none";
+    });
+    lastQuery = q;
   });
 
   dom.on(input, "keydown", (e) => {
@@ -288,6 +292,7 @@ const create = once(async function () {
 async function open() {
   if (isOpen) return;
   isOpen = true;
+  lastQuery = "";
   let { modal, input } = await create();
   modal.classList.remove("cfpp-hidden");
   input.focus();
@@ -328,15 +333,6 @@ function putCursorAtEnd(input) {
     range.moveStart("character", pos);
     range.select();
   }
-}
-
-function includesSubseq(text, pattern) {
-  let p = pattern.length - 1;
-  for (let i = text.length - 1; i >= 0 && p >= 0; i--) {
-    if (text[i] == pattern[p]) p--;
-  }
-
-  return p < 0;
 }
 
 async function updateGroups() {
