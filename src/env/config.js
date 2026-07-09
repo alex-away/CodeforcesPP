@@ -93,15 +93,14 @@ const keysToPatch = (obj = {}, patch = {}) =>
   Object.keys(patch).filter((k) => obj[k] != patch[k]);
 
 function updateFromSync() {
-  return env.storage
-    .get("cfpp")
-    .then((patch) => {
-      keysToPatch(config, patch).forEach((key) => {
-        config[key] = patch[key];
-        events.fire(key, patch[key]);
-      });
-    })
-    .then(save);
+  return env.storage.get("cfpp").then((patch) => {
+    if (!patch || Object.keys(patch).length === 0) return;
+    keysToPatch(config, patch).forEach((key) => {
+      config[key] = patch[key];
+      events.fire(key, patch[key]);
+    });
+    save();
+  });
 }
 
 /**
