@@ -1,29 +1,30 @@
-browser.runtime.onMessage.addListener(data => {
-    console.log('Got message', data);
+import browser from "webextension-polyfill";
 
-    if (data.to !== 'bg') return false;
+browser.runtime.onMessage.addListener((data) => {
+  console.log("Got message", data);
 
-    if (data.type == 'propagate config') {
-        // Copied straight from popup.js
-        let sendChangeToInjected = function(id, value) {
-            // There are like 3 ways of sending messages around
-            // what the fuck
-            function send(tab) {
-                browser.tabs.sendMessage(tab.id, {
-                    type: 'config change',
-                    to: 'is',
-                    id,
-                    value,
-                });
-            }
+  if (data.to !== "bg") return false;
 
-            browser.tabs
-            .query({ url: '*://codeforces.com/*' })
-            .then(tabs => tabs.forEach(send));
-        }
+  if (data.type == "propagate config") {
+    // Copied straight from popup.js
+    let sendChangeToInjected = function (id, value) {
+      // There are like 3 ways of sending messages around
+      // what the fuck
+      function send(tab) {
+        browser.tabs.sendMessage(tab.id, {
+          type: "config change",
+          to: "is",
+          id,
+          value,
+        });
+      }
 
-        sendChangeToInjected(data.key, data.value);
-        return Promise.resolve({ id: data.id, to: 'is', type: 'bg result' });
-    }
+      browser.tabs
+        .query({ url: "*://codeforces.com/*" })
+        .then((tabs) => tabs.forEach(send));
+    };
 
+    sendChangeToInjected(data.key, data.value);
+    return Promise.resolve({ id: data.id, to: "is", type: "bg result" });
+  }
 });

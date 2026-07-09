@@ -7,11 +7,18 @@
   "license": "MIT",
   "private": false,
   "scripts": {
-    "start": "rollup -c -w --environment NODE_ENV:development",
-    "build": "rollup -c --environment NODE_ENV:production",
-    "clean": "rm -r dist/",
-    "test": "node test/bundle.js",
-    "zip": "7z a dist/bundle.zip ./dist/extension/*"
+    "build:chrome": "rollup -c rollup.config.mjs --environment NODE_ENV:production,BUILD_TARGET:chrome",
+    "build:firefox": "rollup -c rollup.config.mjs --environment NODE_ENV:production,BUILD_TARGET:firefox",
+    "build:userscript": "rollup -c rollup.config.mjs --environment NODE_ENV:production,BUILD_TARGET:userscript",
+    "build": "rollup -c rollup.config.mjs --environment NODE_ENV:production && npx web-ext lint --source-dir dist/firefox --no-input",
+    "build:test": "rollup -c rollup.config.mjs --environment NODE_ENV:production,BUILD_TARGET:test",
+    "start": "rollup -c rollup.config.mjs -w --environment NODE_ENV:development",
+    "clean": "npx rimraf dist",
+    "test": "yarn build:test && node test/bundle.js",
+    "lint:firefox": "npx web-ext lint --source-dir dist/firefox --no-input",
+    "zip:chrome": "npx web-ext build --source-dir dist/chrome --artifacts-dir dist --filename chrome.zip --overwrite-dest",
+    "zip:firefox": "npx web-ext build --source-dir dist/firefox --artifacts-dir dist --filename firefox.zip --overwrite-dest",
+    "zip": "yarn zip:chrome && yarn zip:firefox"
   },
   "devDependencies": {
     "@babel/core": "^7.0.0",
