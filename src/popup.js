@@ -29,14 +29,22 @@ function pushChange(id, value) {
   config[id] = value;
   events.fire(id, value);
   sendChangeToInjected(id, value);
-  browser.storage.sync.set({ cfpp: config });
+  browser.storage.sync.get(["cfpp"]).then((stored) => {
+    browser.storage.sync.set({
+      cfpp: Object.assign({}, defaultConfig, stored.cfpp, { [id]: value }),
+    });
+  });
 }
 
 function pushShortcut(id, value) {
   console.log(`shortcut #${id} changed to ${value}. Notifying clients.`);
   config.shortcuts[id] = value;
   sendChangeToInjected("shortcuts", config.shortcuts);
-  browser.storage.sync.set({ cfpp: config });
+  browser.storage.sync.get(["cfpp"]).then((stored) => {
+    const merged = Object.assign({}, defaultConfig, stored.cfpp);
+    merged.shortcuts = Object.assign({}, merged.shortcuts, { [id]: value });
+    browser.storage.sync.set({ cfpp: merged });
+  });
 }
 
 events.listen("darkTheme", (on) => {
@@ -62,3 +70,11 @@ events.listen("darkTheme", (on) => {
     </div>,
   );
 })();
+
+browser.storage.onChanged.addListener((changes, area) => {
+  if (area !== "sync" || !changes.cfpp) return;
+  const incoming = changes.cfpp.newValue;
+  if (!incoming) return;
+  Object.assign(config, incoming);
+  Object.keys(incoming).forEach((key) => events.fire(key, incoming[key]));
+});
