@@ -50,7 +50,7 @@ export const install = env.ready(function () {
   let sidebar = dom.$("#sidebar"),
     rtable = dom.$("#sidebar>:first-child .rtable"),
     box = dom.$(".sidebox .rtable tbody", sidebar),
-    forms = [].slice.call(dom.$$(".sidebox form", sidebar)),
+    forms = Array.from(dom.$$(".sidebox form", sidebar)),
     menu = dom.$(".second-level-menu"),
     menuLinks = dom.$$(".second-level-menu-list li>a", menu);
   if (!sidebar || !rtable || !box || !menu) return;

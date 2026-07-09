@@ -83,7 +83,7 @@ function createModalNodes() {
 }
 
 function addSpoilers(modalInner) {
-  const getChildren = (node) => [].slice.call(node ? node.children : []);
+  const getChildren = (node) => Array.from(node ? node.children : []);
   const setSpoiler = (state) => (node) =>
     node.classList.toggle("spoilered", state);
 

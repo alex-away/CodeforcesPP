@@ -152,7 +152,7 @@ function bindEvents(input, results) {
   };
 
   dom.on(input, "input", () => {
-    [].forEach.call(results.children, updateDisplay(input.value));
+    Array.from(results.children).forEach(updateDisplay(input.value));
   });
 
   dom.on(input, "keydown", (e) => {
@@ -299,7 +299,7 @@ async function close() {
   let { modal, input, results } = await create();
   modal.classList.add("cfpp-hidden");
   input.value = "";
-  [].forEach.call(results.children, (r) => (r.style.display = ""));
+  Array.from(results.children).forEach((r) => (r.style.display = ""));
 }
 
 /**
@@ -346,7 +346,7 @@ async function updateGroups() {
     const idRegex = /\/group\/([\d\w]+)/;
     const extractID = (group) => idRegex.exec(group)[1];
 
-    let groups = [].map.call(dom.$$(".groupName"), (el) => [
+    let groups = Array.from(dom.$$(".groupName"), (el) => [
       el.innerText.trim(),
       extractID(el.href),
     ]);

@@ -8,7 +8,7 @@ const includesAny = (patterns, text) => patterns.some((p) => text.includes(p));
  * Runs all <script> tags inside the element
  */
 export function runScripts(element) {
-  const scripts = [].slice.call(element.getElementsByTagName("script"));
+  const scripts = Array.from(element.getElementsByTagName("script"));
   scripts.forEach((s) => {
     const content = s.childNodes[0].nodeValue;
     const patterns = ["handleContestantProblemHistory", "statisticsRow"];

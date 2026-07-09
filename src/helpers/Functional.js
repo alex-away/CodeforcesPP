@@ -62,12 +62,12 @@ export const pipe =
 /**
  * Curried version of Array.prototype.map
  */
-export const map = (fn) => (arr) => [].map.call(arr, fn);
+export const map = (fn) => (arr) => Array.from(arr, fn);
 
 /**
  * Curried version of Array.prototype.forEach
  */
-export const forEach = (fn) => (arr) => [].forEach.call(arr, fn);
+export const forEach = (fn) => (arr) => Array.from(arr).forEach(fn);
 
 /**
  * @example zipBy2([1,2,3,4,5,6]) == [[1,2], [3,4], [5,6]]

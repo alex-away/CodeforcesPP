@@ -47,12 +47,12 @@ function safe(fn, def) {
 /**
  * Curried version of Array.prototype.map
  */
-const map = fn => arr => [].map.call(arr, fn);
+const map = fn => arr => Array.from(arr, fn);
 
 /**
  * Curried version of Array.prototype.forEach
  */
-const forEach = fn => arr => [].forEach.call(arr, fn);
+const forEach = fn => arr => Array.from(arr).forEach(fn);
 
 /**
  * Flattens one level of a list
