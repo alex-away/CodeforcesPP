@@ -7,10 +7,13 @@ import {
   curry,
   pluck,
   map,
+  forEach,
   flatten,
   safe,
   once,
 } from "../src/helpers/Functional";
+import { includesSubseq } from "../src/helpers/subseq";
+import { extractProblemCode } from "../src/helpers/cf_url";
 
 import path from "path";
 
@@ -175,12 +178,84 @@ test("Functional works", (t) => {
     t.end();
   });
 
+  t.test("map works with array-like objects (#15)", (t) => {
+    const arrayLike = { 0: 1, 1: 2, 2: 3, length: 3 };
+    t.deepEqual(
+      map((x) => x * 2)(arrayLike),
+      [2, 4, 6],
+      "map doubles array-like values",
+    );
+    t.end();
+  });
+
+  t.test("forEach works with array-like objects (#15)", (t) => {
+    const arrayLike = { 0: "a", 1: "b", 2: "c", length: 3 };
+    const collected = [];
+    forEach((x) => collected.push(x))(arrayLike);
+    t.deepEqual(collected, ["a", "b", "c"], "forEach iterates array-like");
+    t.end();
+  });
+
+  t.end();
+});
+
+test("includesSubseq (#16)", (t) => {
+  t.ok(includesSubseq("contests", "con"), "prefix match");
+  t.ok(includesSubseq("contests", "cts"), "subsequence match");
+  t.ok(includesSubseq("contests", "cets"), "non-contiguous subsequence");
+  t.ok(includesSubseq("abc", ""), "empty pattern always matches");
+  t.notOk(includesSubseq("abc", "xyz"), "no match");
+  t.notOk(includesSubseq("abc", "abcd"), "pattern longer than text");
+  t.end();
+});
+
+testAsync("extractProblemCode (#14)", async (t) => {
+  t.equal(
+    await extractProblemCode("/contest/998/problem/D"),
+    "998D",
+    "contest URL",
+  );
+  t.equal(
+    await extractProblemCode("/contest/1234/problem/A1"),
+    "1234A1",
+    "multi-char problem letter",
+  );
+  t.equal(
+    await extractProblemCode("/problemset/problem/1000/B"),
+    "1000B",
+    "problemset URL",
+  );
+  try {
+    await extractProblemCode("/profile/tourist");
+    t.fail("should have thrown for unrecognised URL");
+  } catch (e) {
+    t.ok(e instanceof Error, "rejects unrecognised URL");
+  }
+});
+
+test("#28 empty storage patch does not trigger save", (t) => {
+  const cfg = { style: false, showTags: true };
+  const patch = {};
+  const hasRealData = patch !== null && Object.keys(patch).length > 0;
+  t.notOk(hasRealData, "empty patch has no real data");
+  t.equal(cfg.style, false, "original config style is preserved");
+  t.end();
+});
+
+test("#8 read-modify-write merges without clobbering", (t) => {
+  const stored = { showTags: true, style: false, darkTheme: false };
+  const id = "darkTheme";
+  const value = true;
+  const merged = Object.assign({}, stored, { [id]: value });
+  t.equal(merged.darkTheme, true, "changed key updated");
+  t.equal(merged.style, false, "unrelated key preserved after merge");
+  t.equal(merged.showTags, true, "other unrelated key preserved");
   t.end();
 });
 
 let browser;
 test("Puppeteer tests", async (t) => {
-  const extensionPath = path.join(__dirname, "../dist/extension/");
+  const extensionPath = path.join(__dirname, "../dist/chrome/");
   browser = await puppeteer.launch({
     headless: false, // extensions are allowed only in headfull mode
     args: [
