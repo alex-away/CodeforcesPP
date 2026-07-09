@@ -7,6 +7,7 @@ import env from "../env/env";
 import { once } from "../helpers/Functional";
 import * as config from "../env/config";
 import * as events from "../helpers/events";
+import { extractProblemCode } from "../helpers/cf_url";
 
 function showModal() {
   dom.$(".cfpp-tutorial").classList.remove("cfpp-hidden");
@@ -16,54 +17,30 @@ function closeModal() {
   dom.$(".cfpp-tutorial").classList.add("cfpp-hidden");
 }
 
-// TODO: make it a fetch()
-/**
- * Queries the tutorial page and resolves with the HTML *string* returned by the Codeforces API
- * Assumes the document has been loaded completely already (because install() is decorated with env.ready)
- * @param {String} problemCode - see getProblemCode()
- * @returns {Promise<String>}
- */
-const getTutorialHTML = (problemCode) =>
-  new Promise(function (resolve, reject) {
-    const csrf = env.global.Codeforces.getCsrfToken();
+async function getTutorialHTML(problemCode) {
+  const csrf = env.global.Codeforces.getCsrfToken();
+  const body = new URLSearchParams({ problemCode, csrf_token: csrf });
 
-    let xhr = new XMLHttpRequest();
-    xhr.open("POST", "/data/problemTutorial");
-
-    xhr.setRequestHeader(
-      "Content-Type",
-      "application/x-www-form-urlencoded;charset=UTF-8",
-    );
-    xhr.setRequestHeader("X-Csrf-Token", csrf);
-    xhr.setRequestHeader("X-Requested-With", "XMLHttpRequest");
-
-    xhr.responseType = "json";
-
-    xhr.onload = () => {
-      if (xhr.response && xhr.response.success) {
-        resolve(xhr.response.html);
-      } else {
-        reject("couldn't query the API");
-      }
-    };
-
-    xhr.onerror = () => reject("couldn't query the API");
-
-    xhr.send(`problemCode=${problemCode}&csrf_token=${csrf}`);
+  const res = await fetch("/data/problemTutorial", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+      "X-Csrf-Token": csrf,
+      "X-Requested-With": "XMLHttpRequest",
+    },
+    body: body.toString(),
   });
 
-/**
- * @returns {String} the problem code
- * @example extractProblemCode("/contest/998/problem/D") //=> "998D"
- */
-async function extractProblemCode(url) {
-  let matches = url.match(
-    /\/problemset\/problem\/(\d+)\/(.+)|\/contest\/(\d+)\/problem\/(.+)/i,
-  );
-  if (matches[1]) return matches[1] + matches[2];
-  if (matches[3]) return matches[3] + matches[4];
+  const data = await res.json();
+  if (data.success) return data.html;
 
-  throw "couldn't get problem code from URL";
+  const editorial = Array.from(
+    document.querySelectorAll('[href*="/blog/entry/"]'),
+  ).find((a) => /editorial|tutorial/i.test(a.innerText));
+  if (editorial)
+    throw new Error(`Tutorial unavailable — see editorial: ${editorial.href}`);
+
+  throw new Error("Tutorial unavailable");
 }
 
 function createModalNodes() {
