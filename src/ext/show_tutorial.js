@@ -96,7 +96,10 @@ const loadModal = once(async function () {
 
   return extractProblemCode(location.pathname)
     .then(getTutorialHTML)
-    .then((html) => (modalInner.innerHTML = html))
+    .then((html) => {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      Array.from(doc.body.childNodes).forEach((n) => modalInner.appendChild(n));
+    })
     .then(() => addSpoilers(modalInner))
     .then(() => MathJax.Hub.Queue(() => MathJax.Hub.Typeset(modalInner)))
     .catch(
