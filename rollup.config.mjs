@@ -27,14 +27,15 @@ function writeManifest(browser, destDir) {
         delete obj.browser_action;
       }
 
-      // ensure host patterns live in host_permissions, not permissions
+      // move any URL patterns in permissions → host_permissions
       const urlPerms = (obj.permissions || []).filter((p) => p.includes("://"));
       obj.permissions = (obj.permissions || []).filter(
         (p) => !p.includes("://"),
       );
-      obj.host_permissions = urlPerms.filter(
-        (p) => !p.includes("fonts.googleapis"),
-      );
+      obj.host_permissions = [
+        ...(obj.host_permissions || []),
+        ...urlPerms.filter((p) => !p.includes("fonts.googleapis")),
+      ];
 
       obj.web_accessible_resources = [
         { resources: ["index.js"], matches: ["*://codeforces.com/*"] },
