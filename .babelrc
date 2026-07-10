@@ -1,16 +1,21 @@
 {
-    "presets": [
-      ["env", {
+  "presets": [
+    [
+      "@babel/preset-env",
+      {
         "targets": {
-          "browsers": ["last 5 Chrome versions"]
+          "chrome": "88",
+          "firefox": "128"
         },
         "modules": false
-      }],
-      ["@babel/preset-react",
-        {
-          "pragma": "dom.element",
-          "pragmaFrag": "dom.fragment"
-        }
-      ]
+      }
+    ],
+    [
+      "@babel/preset-react",
+      {
+        "pragma": "dom.element",
+        "pragmaFrag": "dom.fragment"
+      }
     ]
-  }
+  ]
+}

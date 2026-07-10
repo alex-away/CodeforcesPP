@@ -50,6 +50,25 @@ If you don't like having dozens of active extensions in your browser, and would 
 # Development
 Run `yarn build` to build in production mode with Rollup or `yarn start` to build in watch mode. We're currently using node v12.13.0 and yarn v1.17.3.
 
+## Build targets (v3)
+```bash
+yarn build:chrome     # → dist/chrome/
+yarn build:firefox    # → dist/firefox/
+yarn build:userscript # → dist/userscript/
+yarn build            # all three + web-ext lint
+```
+
+## Load unpacked
+**Chrome / Edge:** `chrome://extensions` → Enable Developer mode → Load unpacked → select `dist/chrome`
+
+**Firefox:** `about:debugging` → This Firefox → Load Temporary Add-on → select `dist/firefox/manifest.json`
+
+## Lint & package
+```bash
+yarn lint:firefox     # web-ext lint on dist/firefox
+yarn zip              # produces dist/chrome.zip and dist/firefox.zip
+```
+
 # Contributing
 Think there's something missing from Codeforces++ or some feature could be better? I think so too, please send some PRs or create an issue
 

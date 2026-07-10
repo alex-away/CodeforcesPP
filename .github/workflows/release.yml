@@ -1,0 +1,46 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: yarn
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Build all targets
+        run: yarn build
+
+      - name: Install Xvfb
+        run: sudo apt-get install -y xvfb
+
+      - name: Run tests
+        run: xvfb-run --auto-servernum yarn test
+
+      - name: Package extensions
+        run: yarn zip
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            dist/chrome.zip
+            dist/firefox.zip
+            dist/userscript/script.user.js
+            dist/userscript/script.meta.js
+          generate_release_notes: true
