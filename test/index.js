@@ -261,6 +261,7 @@ test("Puppeteer tests", async (t) => {
     args: [
       `--disable-extensions-except=${extensionPath}`,
       `--load-extension=${extensionPath}`,
+      ...(process.env.CI ? ["--no-sandbox", "--disable-setuid-sandbox"] : []),
     ],
   });
 
@@ -268,7 +269,7 @@ test("Puppeteer tests", async (t) => {
 
   t.test("Codeforces loads", async (t) => {
     t.plan(2);
-    t.timeoutAfter(20000); // Is this really ok?
+    t.timeoutAfter(20000);
 
     const page = await browser.newPage();
     page.once("load", () => t.pass("Page loaded"));

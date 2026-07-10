@@ -296,13 +296,12 @@ test("Puppeteer tests", async t => {
   browser = await puppeteer.launch({
     headless: false,
     // extensions are allowed only in headfull mode
-    args: [`--disable-extensions-except=${extensionPath}`, `--load-extension=${extensionPath}`]
+    args: [`--disable-extensions-except=${extensionPath}`, `--load-extension=${extensionPath}`, ...(process.env.CI ? ["--no-sandbox", "--disable-setuid-sandbox"] : [])]
   });
   const CodeforcesURL = "https://codeforces.com/";
   t.test("Codeforces loads", async t => {
     t.plan(2);
-    t.timeoutAfter(20000); // Is this really ok?
-
+    t.timeoutAfter(20000);
     const page = await browser.newPage();
     page.once("load", () => t.pass("Page loaded"));
     page.on("pageerror", err => t.comment(`console error: ${err}`));

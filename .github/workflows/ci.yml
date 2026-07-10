@@ -24,8 +24,11 @@ jobs:
       - name: Build all targets
         run: yarn build
 
+      - name: Install Xvfb
+        run: sudo apt-get install -y xvfb
+
       - name: Run tests
-        run: yarn test
+        run: xvfb-run --auto-servernum yarn test
 
       - name: Lint Firefox extension
         run: yarn lint:firefox
