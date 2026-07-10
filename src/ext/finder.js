@@ -23,7 +23,7 @@ function Result(props) {
   if (!props.href && !props.onClick) {
     console.error(
       `Codeforces++ Error!\n` +
-        `Please report this on GitHub: https://github.com/LeoRiether/CodeforcesPP\n` +
+        `Please report this on GitHub: https://github.com/alex-away/CodeforcesPP\n` +
         `<Result> was created without any action attached. key=${props.key}.`,
     );
   }

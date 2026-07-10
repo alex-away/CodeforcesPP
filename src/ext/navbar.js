@@ -81,7 +81,7 @@ export const install = env.ready(async function () {
   if (logo && /codeforces-logo/.test(logo.getAttribute("src"))) {
     logo.setAttribute(
       "src",
-      "https://github.com/LeoRiether/CodeforcesPP/raw/master/assets/codeforcespp.png",
+      "https://github.com/alex-away/CodeforcesPP/raw/master/assets/codeforcespp.png",
     );
   }
 });

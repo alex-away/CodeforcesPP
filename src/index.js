@@ -105,7 +105,7 @@ async function run() {
       config.set("version", env.version);
       env.global.Codeforces
         .showMessage(`Codeforces++ was updated to version ${env.version}!
-            Read the <a href="https://github.com/LeoRiether/CodeforcesPP/releases/latest" style="text-decoration:underline !important;color:white;">
+            Read the <a href="https://github.com/alex-away/CodeforcesPP/releases/latest" style="text-decoration:underline !important;color:white;">
             changelog</a>`);
     }
   });
